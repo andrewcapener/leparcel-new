@@ -122,15 +122,39 @@ export async function recordManualPayout(
   i: DraftInput & { paidVia: 'venmo' | 'zelle' | 'check' | 'other'; reference: string },
 ): Promise<{ ok: true; id: string } | { ok: false; detail: string }> {
   return db.transaction(async (tx) => {
-    const live = await tx
+    const [live] = await tx
       .select({ id: payouts.id, status: payouts.status, paidVia: payouts.paidVia })
       .from(payouts)
       .where(and(eq(payouts.bookingId, i.bookingId), ne(payouts.status, 'void')))
-    if (live.length > 0) {
+
+    /* Money that has moved, or is moving, is never overwritten by somebody
+       typing into a form. Those two need a reversal at Stripe first. */
+    if (live && (live.status === 'paid' || live.status === 'sending')) {
       return {
         ok: false as const,
-        detail: `${i.code} already has a ${live[0].status} payout by ${live[0].paidVia}. Void it first if it was wrong.`,
+        detail: live.status === 'paid'
+          ? `${i.code} is already recorded as paid by ${live.paidVia}. Void that first if it was wrong.`
+          : `${i.code} is with Stripe right now. Wait for it to land before recording anything by hand.`,
       }
+    }
+
+    /* A draft or a failed attempt is not money. Recording a Venmo over the
+       top of one supersedes it automatically rather than making somebody
+       find the void button first.
+
+       This is the ordinary case and not an edge one. Drew paid three makers
+       by Venmo before this screen existed, and the natural first move on the
+       screen is to press the button that drafts everybody. That would put a
+       draft on all three and then refuse the very records that make the
+       totals true. Superseding is safe because nothing has been sent: the
+       void is audit-logged and the draft is still there to read. */
+    if (live) {
+      await tx.update(payouts)
+        .set({ status: 'void', voidedAt: new Date().toISOString() })
+        .where(eq(payouts.id, live.id))
+      await note(tx as unknown as DbHandle, live.id, 'payout_voided', actor,
+        { status: live.status }, { status: 'void' },
+        `superseded by a ${i.paidVia} payment recorded by hand`)
     }
 
     const prior = await tx
@@ -149,6 +173,7 @@ export async function recordManualPayout(
       destinationAccountId: null,
       note: i.reference,
       actor,
+      supersededBy: null,
       sentAt: now,
       paidAt: now,
     }
