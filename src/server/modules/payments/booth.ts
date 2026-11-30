@@ -19,7 +19,7 @@ import { randomUUID } from 'crypto'
 import { and, eq, isNull } from 'drizzle-orm'
 import type Stripe from 'stripe'
 import type { db as Db } from '@/db'
-import { bookings, bookingAddons, bookingCharges, bookingSpaces, addOns, spaceTypes, stripeEvents, auditLog, vendors } from '@/db/schema'
+import { bookings, bookingAddons, bookingCharges, bookingSpaces, addOns, spaceTypes, stripeEvents, auditLog, vendors, payouts } from '@/db/schema'
 import { stripe, webhookSecret } from './config'
 import {
   invoiceFor, paymentMatches, bookingPaymentKey, paymentDoor, checkoutLines, type Invoice,
@@ -315,6 +315,7 @@ export type WebhookResult =
   /** A maker's Connect account changed. Nothing to do with a booking: this is
    *  the money going the other way. */
   | { outcome: 'account_updated'; eventId: string; accountId: string }
+  | { outcome: 'payout_reversed'; eventId: string; payoutId: string }
 
 /**
  * The three events a Checkout payment can arrive on, and why all three matter.
@@ -416,6 +417,50 @@ export async function handleStripeWebhook(
     await recordAccount(db, account)
     await finish({ payload: `payouts_enabled=${Boolean(account.payouts_enabled)}` })
     return { outcome: 'account_updated', eventId: event.id, accountId: account.id }
+  }
+
+  /* A transfer that did not stick.
+   *
+   * sendPayout marks a payout paid off the transfers.create response, which
+   * is a server-to-server call and is the right call to trust. What it
+   * cannot know is what happens afterwards: a transfer can be reversed,
+   * either by us at Stripe or because the destination account was shut
+   * between the send and the settlement. Stripe has no transfer.failed:
+   * a transfer either creates or throws, and what comes afterwards is a
+   * reversal. When that happens the maker has
+   * not been paid, and the one thing that must not survive is a row saying
+   * she has.
+   *
+   * Found by the transfer id, which is unique on the payouts table, so a
+   * replayed event cannot touch a second row. */
+  if (event.type === 'transfer.reversed') {
+    const transfer = event.data.object as Stripe.Transfer
+    const [row] = await db.select().from(payouts)
+      .where(eq(payouts.stripeTransferId, transfer.id))
+    if (!row) {
+      await finish({ payload: 'no payout for that transfer' })
+      return { outcome: 'ignored', eventId: event.id, type: event.type }
+    }
+    const before = { status: row.status, paidAt: row.paidAt }
+    await db.update(payouts)
+      .set({
+        status: 'failed',
+        paidAt: null,
+        failureReason: 'Stripe reversed this transfer. The maker has not been paid.',
+      })
+      .where(eq(payouts.id, row.id))
+    await db.insert(auditLog).values({
+      id: randomUUID(),
+      entity: 'payout',
+      entityId: row.id,
+      action: 'payout_reversed',
+      before: JSON.stringify(before),
+      after: JSON.stringify({ status: 'failed' }),
+      actor: 'stripe:webhook',
+      reason: `${event.type} ${event.id}`,
+    })
+    await finish({ payload: `${row.vendorCode} reversed` })
+    return { outcome: 'payout_reversed', eventId: event.id, payoutId: row.id }
   }
 
   if (!HANDLED.has(event.type)) {

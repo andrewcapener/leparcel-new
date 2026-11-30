@@ -622,8 +622,79 @@ export const subscribers = pgTable('subscribers', {
 
 export type Show = typeof shows.$inferSelect
 export type SpaceType = typeof spaceTypes.$inferSelect
+
+/* ─────────────────────── payouts ───────────────────────
+ * What we actually paid a maker, frozen at the moment we paid it.
+ *
+ * A statement is recomputed from Shopify every time it is read, which is
+ * right for a statement and wrong for a payment. Shopify stops serving the
+ * order detail sixty days out, so Fall 2026's statements stop being
+ * reproducible around 14 January. A payout therefore copies every figure the
+ * statement showed when somebody pressed the button, and nothing afterwards
+ * recomputes it: this row says what left the bank, not what the orders now
+ * say it should have been.
+ *
+ * Voided and superseded, never deleted (rule 3). See drizzle/0062_payouts.sql
+ * for the full reasoning and for the CHECK constraints that make the database
+ * refuse a split that does not add up.
+ */
+export const payouts = pgTable('payouts', {
+  id: text('id').primaryKey(),
+  showId: text('show_id').notNull().references(() => shows.id),
+  bookingId: text('booking_id').notNull().references(() => bookings.id),
+  vendorId: text('vendor_id').notNull().references(() => vendors.id),
+
+  /** Snapshots, so a renamed shop still reads correctly against its money. */
+  vendorCode: text('vendor_code').notNull().default(''),
+  shop: text('shop').notNull().default(''),
+
+  version: integer('version').notNull().default(1),
+  status: text('status', {
+    enum: ['draft', 'sending', 'paid', 'failed', 'void'],
+  }).notNull().default('draft'),
+
+  /* StatementTotals, field for field, so the snapshot and the live
+     calculation can be compared without translating between them. */
+  grossCents: integer('gross_cents').notNull(),
+  discountsCents: integer('discounts_cents').notNull().default(0),
+  refundsCents: integer('refunds_cents').notNull().default(0),
+  netSalesCents: integer('net_sales_cents').notNull(),
+  commissionBps: integer('commission_bps').notNull(),
+  commissionCents: integer('commission_cents').notNull(),
+  netCents: integer('net_cents').notNull(),
+  deductionsCents: integer('deductions_cents').notNull().default(0),
+  creditsCents: integer('credits_cents').notNull().default(0),
+  payoutCents: integer('payout_cents').notNull(),
+  itemsSold: integer('items_sold').notNull().default(0),
+  orders: integer('orders').notNull().default(0),
+
+  /** Only 'stripe' ever carries a transfer id. The rest are what a person
+   *  did with their phone and then told us about. */
+  paidVia: text('paid_via', {
+    enum: ['stripe', 'venmo', 'zelle', 'check', 'other'],
+  }).notNull().default('stripe'),
+  /** The Connect account as it stood when we sent. Copied and not joined: if
+   *  the vendor later repoints, this still says where the money went. */
+  destinationAccountId: text('destination_account_id'),
+  stripeTransferId: text('stripe_transfer_id'),
+  failureReason: text('failure_reason'),
+
+  supersededBy: text('superseded_by'),
+  note: text('note').notNull().default(''),
+  actor: text('actor').notNull().default(''),
+
+  snapshotAt: dbNow('snapshot_at'),
+  sentAt: timestamp('sent_at', { withTimezone: true, mode: 'string' }),
+  paidAt: timestamp('paid_at', { withTimezone: true, mode: 'string' }),
+  voidedAt: timestamp('voided_at', { withTimezone: true, mode: 'string' }),
+  createdAt: dbNow('created_at'),
+}, (t) => [
+  index('payouts_show_status').on(t.showId, t.status),
+])
+
 export type AddOn = typeof addOns.$inferSelect
 export type Vendor = typeof vendors.$inferSelect
 export type Application = typeof applications.$inferSelect
 export type Booking = typeof bookings.$inferSelect
 export type SheetSync = typeof sheetSyncs.$inferSelect
+export type Payout = typeof payouts.$inferSelect
