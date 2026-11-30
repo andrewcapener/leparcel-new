@@ -30,8 +30,12 @@ const css = `
   text-transform: uppercase; font-size: var(--t-cap-s); letter-spacing: .09em;
   color: var(--ad-ink-3); border-bottom: 1px solid var(--ad-line-2); padding: 0 10px 6px 0 }
 .po td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--ad-line); vertical-align: baseline }
-.po td.m, .po th.m { text-align: right; padding-right: 0;
+.po td.m, .po th.m { text-align: right; padding-right: 18px;
   font-variant-numeric: tabular-nums; white-space: nowrap }
+/* Only the last column hugs the edge. Without this the payout ran straight
+   into the state beside it and the header read PAYOUTSTATE, which on a page
+   whose whole job is money is not a cosmetic problem. */
+.po td.m:last-child, .po th.m:last-child { padding-right: 0 }
 .po .code { font-family: var(--font-m); white-space: nowrap }
 .po .soft { color: var(--ad-ink-3) }
 .po .warn { color: var(--ad-warn) }
