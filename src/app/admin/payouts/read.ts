@@ -5,6 +5,7 @@ import { showStatements } from '@/server/modules/statements/show-statements'
 import { planPayouts, batchTotals, type CandidateInput, type ExistingPayout } from '@/server/modules/payouts/plan'
 import { payoutsForShow } from '@/server/modules/payouts/record'
 import { stripeBalanceCents } from '@/server/modules/payouts/send'
+import { isTestMode, paymentsConfigured } from '@/server/modules/payments/config'
 
 /**
  * Everything the payouts screen needs, assembled once.
@@ -27,7 +28,9 @@ export async function payoutBoard(showId: string) {
     stripeBalanceCents(),
   ])
 
-  if (!set.ok) return { ok: false as const, detail: set.detail, balance }
+  const mode = { configured: paymentsConfigured(), test: isTestMode() }
+
+  if (!set.ok) return { ok: false as const, detail: set.detail, balance, mode }
 
   const roster = await db
     .select({
@@ -87,6 +90,7 @@ export async function payoutBoard(showId: string) {
   return {
     ok: true as const,
     at: set.at,
+    mode,
     candidates,
     totals: batchTotals(candidates),
     rowFor,

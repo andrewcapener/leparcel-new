@@ -46,6 +46,8 @@ const css = `
 .po form.inline { display: inline }
 .po .mini { font-size: var(--t-cap-s); color: var(--ad-ink-3); max-width: 46ch; display: block }
 .po .man { margin-top: 30px; border-top: 1px solid var(--ad-line); padding-top: 18px }
+.po .banner { border: 1.5px solid var(--ad-warn); color: var(--ad-warn);
+  padding: 12px 14px; margin: 16px 0; font-size: var(--t-s) }
 .po .man label { display: inline-flex; flex-direction: column; gap: 4px; margin-right: 12px;
   font-size: var(--t-s) }
 `
@@ -64,6 +66,26 @@ export default async function PayoutsPage(
       <style>{css}</style>
       <PageHead title="Payouts" sub={`${show.name} · what we owe and what has gone`} />
       <ShowScope here="/admin/payouts" current={show.slug} />
+
+      {/* The loudest thing on the page when it is true.
+          A test key spends nothing, confirms nothing and looks exactly like
+          success: forty rows go green and not one maker is paid. config.ts
+          has said since it was written that this belongs on the page rather
+          than in an env var, and this screen is the one place it decides
+          whether real money moved. */}
+      {!board.mode.configured && (
+        <p className="banner no">
+          Stripe is not configured on this deployment. Nothing here can send money.
+        </p>
+      )}
+      {board.mode.configured && board.mode.test && (
+        <p className="banner no">
+          <strong>TEST MODE.</strong> This deployment is using a Stripe test key.
+          Anything you send here moves no real money and pays nobody, however
+          convincingly the rows turn green. Do not run payouts from this page
+          until it says live.
+        </p>
+      )}
 
       {!board.ok ? (
         <p className="warn">Could not read the statements: {board.detail}</p>
