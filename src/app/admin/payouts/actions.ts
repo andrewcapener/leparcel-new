@@ -7,6 +7,7 @@ import { adminShow } from '@/db/queries'
 import { ADMIN_COOKIE, staffForSession } from '@/lib/adminAuth'
 import { draftPayouts, recordManualPayout, voidPayout } from '@/server/modules/payouts/record'
 import { sendPayout } from '@/server/modules/payouts/send'
+import { notifyPayoutSent } from '@/server/modules/payouts/notify'
 import { payoutBoard } from './read'
 
 /**
@@ -57,7 +58,10 @@ export async function draftAll(): Promise<void> {
 export async function sendOne(fd: FormData): Promise<void> {
   const id = String(fd.get('payoutId') ?? '').trim()
   if (!id) return
-  await sendPayout(db, await who(), id)
+  const result = await sendPayout(db, await who(), id)
+  /* Only after the money has actually moved, and never in a way that can
+     affect whether it did. See notify.ts. */
+  if (result.ok) await notifyPayoutSent(db, id)
   refresh()
 }
 
