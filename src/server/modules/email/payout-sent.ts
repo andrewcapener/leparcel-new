@@ -1,4 +1,4 @@
-import { shell, button, paragraphs, fieldRows, type Field } from './shell'
+import { shell, button, paragraphs, fieldRows, esc, type Field } from './shell'
 import { usd } from '@/lib/money'
 
 /**
@@ -62,20 +62,25 @@ export function payoutSentText(p: PayoutSent): string {
 }
 
 export function payoutSentHtml(p: PayoutSent): string {
+  /* The figure is the hero and is said ONCE. It was in the standfirst and
+     again in the row beneath it, which reads as a form rather than as a note
+     from a person, and made the Mermade ID sit between a maker and the only
+     sentence on the page she actually needs. */
   const rows: Field[] = [
     { label: 'Amount', value: usd(p.amountCents), strong: true },
-    { label: 'Your Mermade ID', value: p.vendorCode },
   ]
+  const name = p.contact.trim()
   return shell({
     webFonts: true,
     eyebrow: `${p.showName} · ${p.shopName}`,
     heading: 'Your payment is on its way',
-    sub: `${usd(p.amountCents)} is yours and has left our account.`,
+    sub: name ? `Thanks for a great weekend, ${esc(name)}.` : 'Thanks for a great weekend.',
     inner:
       fieldRows(rows) +
       paragraphs([arrivalWords(p.firstPayout)]) +
       button({ href: EXPRESS_LOGIN, label: 'SEE IT AT STRIPE' }) +
-      paragraphs(['Any questions, just reply to this.']),
+      paragraphs(['Any questions, just reply to this.']) +
+      fieldRows([{ label: 'Your Mermade ID', value: p.vendorCode }]),
     footer: 'Elise + Team @ Mermade Market',
   })
 }

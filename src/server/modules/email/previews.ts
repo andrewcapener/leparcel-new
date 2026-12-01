@@ -64,6 +64,8 @@ const SAMPLE_VALUES: Record<string, string> = {
   'Application ID': '00000000-0000-0000-0000-000000000000',
 }
 
+import { payoutSentHtml, payoutSentText } from './payout-sent'
+
 export function previews(show: Show, siteUrl: string): Preview[] {
   const roster = fmtDate(show.rosterAnnouncedOn)
 
@@ -117,6 +119,15 @@ export function previews(show: Show, siteUrl: string): Preview[] {
     vendorCode: 'MM00',
   }
 
+  const payoutSent = {
+    contact: 'Shea',
+    shopName: 'Wheelhouse Wood Works',
+    showName: show.name,
+    amountCents: 44699,
+    vendorCode: 'MM13',
+    firstPayout: true,
+  }
+
   return [
     {
       id: 'save_the_date',
@@ -154,6 +165,20 @@ export function previews(show: Show, siteUrl: string): Preview[] {
          repeating each other. */
       text: boothFeeText(boothFee),
       html: boothFeeHtml(boothFee),
+    },
+    {
+      id: 'payout_sent',
+      name: 'Payment on its way',
+      who: 'A maker, the moment her payout leaves',
+      when: 'Automatically, when you press Send on the payouts screen',
+      subject: `Your ${show.name} payment is on its way`,
+      /* Two versions of one email. Which a maker gets is a fact about her
+         Stripe account rather than a setting: an account Stripe has never
+         paid out is inside the first-payout hold and is told 7 to 14 days.
+         Shown here in that state, because that is the one every maker gets
+         the first time and the one that has to read kindly. */
+      text: payoutSentText(payoutSent),
+      html: payoutSentHtml(payoutSent),
     },
     {
       id: 'application_staff_notice',
