@@ -22,6 +22,14 @@ export async function notifyPayoutSent(db: DbHandle, payoutId: string): Promise<
     const [row] = await db.select().from(payouts).where(eq(payouts.id, payoutId))
     if (!row || row.status !== 'paid') return 'skipped'
 
+    /* Only a Stripe payout. Everything this email explains is about the two
+       hops inside Stripe: the money is in your Stripe account, Stripe moves
+       it to your bank, here is where to watch it. None of that is true of a
+       Venmo, which the maker saw land on her phone before we could have
+       written to her. Sending it anyway would tell her to go and look for
+       money in an account she does not have. */
+    if (row.paidVia !== 'stripe') return 'skipped'
+
     const [v] = await db
       .select({ email: vendors.email, contact: vendors.contactName, shop: vendors.shopName })
       .from(vendors)

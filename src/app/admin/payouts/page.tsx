@@ -3,7 +3,7 @@ import { usd } from '@/lib/money'
 import { PageHead } from '../ui'
 import { ShowScope } from '../ShowScope'
 import { payoutBoard } from './read'
-import { draftAll, sendOne, voidOne, recordManual } from './actions'
+import { draftAll, sendOne, voidOne, recordManual, notifyOne } from './actions'
 import { SubmitButton } from '../Pending'
 
 export const dynamic = 'force-dynamic'
@@ -192,6 +192,16 @@ export default async function PayoutsPage(
                           <input type="hidden" name="payoutId" value={row.id} />
                           <input type="hidden" name="reason" value="voided from the payouts screen" />
                           <SubmitButton className="adm-btn-q">Void</SubmitButton>
+                        </form>
+                      )}
+                      {/* The note she gets on send. Shown on a paid Stripe
+                          row so a maker who did not get it, or deleted it,
+                          can be told again without anything being resent
+                          that moves money. */}
+                      {row?.status === 'paid' && row.paidVia === 'stripe' && (
+                        <form className="inline" action={notifyOne}>
+                          <input type="hidden" name="payoutId" value={row.id} />
+                          <SubmitButton className="adm-btn-q">Email her</SubmitButton>
                         </form>
                       )}
                       {row?.stripeTransferId && <span className="soft code">{row.stripeTransferId}</span>}

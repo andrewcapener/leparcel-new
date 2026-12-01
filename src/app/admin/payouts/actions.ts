@@ -95,6 +95,24 @@ export async function recordManual(fd: FormData): Promise<void> {
   refresh()
 }
 
+/**
+ * Send the "your payment is on its way" note for a payout already made.
+ *
+ * Four makers were paid by Stripe on the 30th, the day before the email
+ * existed, and one of them wrote in to say she had seen nothing. They are
+ * owed the same note everybody after them gets automatically.
+ *
+ * Also the button for a note that bounced, or that somebody deleted. Safe
+ * to press twice: it sends another copy and writes another outbox row, and
+ * it cannot touch the payout.
+ */
+export async function notifyOne(fd: FormData): Promise<void> {
+  const id = String(fd.get('payoutId') ?? '').trim()
+  if (!id) return
+  await notifyPayoutSent(db, id)
+  refresh()
+}
+
 export async function voidOne(fd: FormData): Promise<void> {
   const id = String(fd.get('payoutId') ?? '').trim()
   const reason = String(fd.get('reason') ?? '').trim().slice(0, 300)
