@@ -15,6 +15,7 @@ import { byCode } from '@/server/modules/roster/inventory-print'
 import {
   bestSeller, lineLabel, showStatements,
 } from '@/server/modules/statements/show-statements'
+import { tracePayout } from '@/server/modules/payouts/trace'
 import { multiBuyWords } from '@/server/modules/roster/inventory-export'
 import {
   archiveSku, dedupeMaker, pushAllPrices, pushCollections, pushHouseGoods,
@@ -253,6 +254,20 @@ export async function POST(req: NextRequest) {
    * copying them off a screen by hand. Still read only, still this show
    * only, and still nothing anybody is paid from.
    */
+  /* Where one maker's money actually is, in Stripe's words.
+   *
+   * "She says she hasn't got it" is the question a payout run produces, and
+   * the payouts screen cannot answer it: the screen knows what we did, and
+   * she is asking about her bank. This asks Stripe. See trace.ts for why the
+   * two are days apart. */
+  if (act === 'trace') {
+    const want = String(body.code ?? '').trim().toUpperCase()
+    if (!want) return json({ error: 'code required, e.g. "MM13"' }, 400)
+    const t = await tracePayout(db, show.id, want)
+    if ('error' in t) return json(t, 404)
+    return json(t)
+  }
+
   if (act === 'statements') {
     const set = await showStatements(db, show.id)
     if (!set.ok) return json({ error: set.detail }, 502)
