@@ -3,6 +3,7 @@
 import { useActionState } from 'react'
 import { stopScheduledChase } from './actions'
 import { emptyStop, type StopState } from './state'
+import { SubmitButton } from '../Pending'
 
 /**
  * Stop what is already scheduled, and say what happened.
@@ -24,9 +25,9 @@ export function StopForm({ count }: { count: number }) {
   return (
     <form action={action}>
       <div className="adm-acts">
-        <button className="adm-btn" type="submit" disabled={pending}>
+        <SubmitButton className="adm-btn" disabled={pending}>
           {pending ? 'Asking Resend to stop them' : `Stop ${count === 1 ? 'it' : `all ${count}`}`}
-        </button>
+        </SubmitButton>
       </div>
       <p className="adm-note" role="status" aria-live="polite">
         {state.message}

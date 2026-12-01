@@ -3,6 +3,7 @@
 import { useActionState } from 'react'
 import { pushToSheet } from './actions'
 import { emptyPush, type PushState } from './state'
+import { SubmitButton } from '../Pending'
 
 /**
  * One field and one button: the link to the sheet, and Send.
@@ -33,9 +34,9 @@ export function PushForm({ defaultLink }: { defaultLink: string }) {
       </div>
 
       <div className="adm-acts">
-        <button className="adm-btn" type="submit" disabled={pending}>
+        <SubmitButton className="adm-btn" disabled={pending}>
           {pending ? 'Writing' : 'Send the tabs'}
-        </button>
+        </SubmitButton>
       </div>
 
       <p role="status" aria-live="polite" className="adm-note" style={{ marginTop: 18 }}>

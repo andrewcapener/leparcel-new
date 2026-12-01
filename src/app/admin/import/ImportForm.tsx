@@ -4,6 +4,7 @@ import { useActionState, useEffect, useState } from 'react'
 import { usd } from '@/lib/money'
 import { runImport } from './actions'
 import { emptyImport, type ImportState } from './state'
+import { SubmitButton } from '../Pending'
 
 /**
  * Paste the sheet, read what would happen, then do it.
@@ -61,13 +62,13 @@ export function ImportForm({ spaces }: { spaces: { label: string; priceCents: nu
       </div>
 
       <div className="adm-acts">
-        <button className="adm-btn-q" type="submit" name="mode" value="plan" disabled={pending}>
+        <SubmitButton className="adm-btn-q" name="mode" value="plan" disabled={pending}>
           {pending ? 'Working' : 'Dry run'}
-        </button>
+        </SubmitButton>
         {canAccept && (
-          <button className="adm-btn" type="submit" name="mode" value="apply" disabled={pending}>
+          <SubmitButton className="adm-btn" name="mode" value="apply" disabled={pending}>
             Accept these {s.willBook} makers
-          </button>
+          </SubmitButton>
         )}
       </div>
 

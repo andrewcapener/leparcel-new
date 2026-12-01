@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from 'react'
 import { runCodes, type CheckState } from './actions'
+import { SubmitButton } from '../Pending'
 
 const PLACEHOLDER = [
   'MM1\tSkylark Place\tSkyelar Nalley\tskyelarnalley@gmail.com',
@@ -47,10 +48,10 @@ export function CodeForm() {
         to count. Nothing is written by Check it.
       </p>
 
-      <button className="btn btn--primary" type="submit"
+      <SubmitButton className="btn btn--primary"
         name="intent" value="check" disabled={busy}>
         {busy ? 'Working' : 'Check it'}
-      </button>
+      </SubmitButton>
 
       {state?.error && (
         <p className="adm-note adm-note--bad" role="alert">{state.error}</p>
@@ -108,10 +109,10 @@ export function CodeForm() {
             Only the {state.todo} marked &ldquo;will change&rdquo; are written.
             Anything needing a person is left exactly as it is.
           </p>
-          <button className="btn btn--primary" type="submit"
+          <SubmitButton className="btn btn--primary"
             name="intent" value="apply" disabled={busy}>
             {busy ? 'Writing' : `Change ${state.todo} ${state.todo === 1 ? 'number' : 'numbers'}`}
-          </button>
+          </SubmitButton>
         </>
       )}
     </form>

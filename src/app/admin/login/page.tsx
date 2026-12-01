@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { cookies } from 'next/headers'
 import { ADMIN_COOKIE, adminConfigured, sessionToken, staffForPassword } from '@/lib/adminAuth'
+import { SubmitButton } from '../Pending'
 
 export const dynamic = 'force-dynamic'
 
@@ -70,9 +71,9 @@ export default async function AdminLogin({
             </span>
           )}
         </label>
-        <button className="adm-btn" type="submit" style={{ width: '100%', justifyContent: 'center' }}>
+        <SubmitButton className="adm-btn" style={{ width: '100%', justifyContent: 'center' }}>
           Sign in
-        </button>
+        </SubmitButton>
       </form>
     </div>
   )

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Icon, type IconName } from './Icon'
 import { signOut } from './signOut'
+import { SubmitButton, LinkPending } from './Pending'
 
 /**
  * The sidebar navigation.
@@ -151,6 +152,12 @@ export function AdminNav({ counts, onNavigate }: { counts: NavCounts; onNavigate
                 <span className="adm-sr"> {t.count === 'undecided' ? 'still to decide' : 'need a person'}</span>
               </span>
             )}
+            {/* /admin/payouts and /admin/statements read every order back
+                from Shopify before they can render a figure, so the gap
+                between clicking a sidebar row and the screen changing is
+                seconds, not milliseconds. loading.tsx covers it once the
+                navigation starts; this covers the link itself. */}
+            <LinkPending />
           </Link>
         )
       })}
@@ -167,10 +174,10 @@ export function AdminNav({ counts, onNavigate }: { counts: NavCounts; onNavigate
 
       <p className="adm-nav-sec">Session</p>
       <form action={signOut}>
-        <button className="adm-nav-row" type="submit">
+        <SubmitButton className="adm-nav-row">
           <Icon name="exit" />
           <span className="t">Sign out</span>
-        </button>
+        </SubmitButton>
       </form>
     </nav>
   )

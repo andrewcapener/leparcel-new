@@ -317,6 +317,55 @@
 .adm .adm-btn-q:hover { border-color: var(--ad-ink); background: var(--ad-ink); color: #fff }
 .adm .adm-btn-q[data-on="1"] { background: var(--ad-ink); border-color: var(--ad-ink); color: #fff }
 .adm .adm-btn-q[data-on="1"]:hover { background: var(--ad-card); color: var(--ad-ink) }
+
+.adm .sr-only { position: absolute; width: 1px; height: 1px; padding: 0;
+  margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0 }
+
+/* ═══════════════ work in progress ═══════════════
+ * Drew: "anytime I press a button, it just feels like nothing happens, but
+ * in reality it's loading." A form posted to a server action is completely
+ * inert while it runs, and on the payouts screen that silence lasts for a
+ * call to Stripe. A UI that looks unpressed invites a second press, and the
+ * guards against a double payment should be the net rather than the plan. */
+
+/* A disabled button already dims. This keeps it from ALSO looking broken:
+   the pointer says no, the opacity says working, not dead. */
+.adm .adm-btn.is-working,
+.adm .adm-btn-q.is-working { opacity: 1; cursor: progress }
+.adm .adm-btn.is-working { background: var(--ad-ink-3); border-color: var(--ad-ink-3) }
+.adm .adm-btn-q.is-working { border-color: var(--ad-ink-3); color: var(--ad-ink-3) }
+
+/* Three dots, as text, so they inherit the button's own colour and never
+   need a second theme. */
+.adm .dots { display: inline-block; width: 1.1em; text-align: left; letter-spacing: .08em }
+.adm .dots i { font-style: normal; opacity: 0; animation: adm-dot 1.1s infinite }
+.adm .dots i:nth-child(2) { animation-delay: .18s }
+.adm .dots i:nth-child(3) { animation-delay: .36s }
+@keyframes adm-dot { 0%, 60%, 100% { opacity: 0 } 30% { opacity: 1 } }
+
+/* The sidebar link you just clicked, while the next screen is still being
+   built on the server. */
+.adm .navdot {
+  display: inline-block; width: 6px; height: 6px; margin-left: 7px;
+  border-radius: 50%; background: currentColor; animation: adm-pulse .9s infinite;
+}
+@keyframes adm-pulse { 0%, 100% { opacity: .25 } 50% { opacity: 1 } }
+
+/* The skeleton behind loading.tsx. Grey bars in the shape of the page that
+   is coming, rather than a spinner in the middle of nowhere. */
+.adm .skel { max-width: 1100px }
+.adm .skel-bar {
+  height: 12px; border-radius: 2px; margin: 14px 0;
+  background: linear-gradient(90deg, var(--ad-line) 25%, var(--ad-line-2) 37%, var(--ad-line) 63%);
+  background-size: 400% 100%; animation: adm-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes adm-shimmer { 0% { background-position: 100% 50% } 100% { background-position: 0 50% } }
+
+@media (prefers-reduced-motion: reduce) {
+  .adm .dots i, .adm .navdot, .adm .skel-bar { animation: none }
+  .adm .dots i { opacity: 1 }
+}
+
 /* the error boundary: readable, centred on the reading measure, not a card */
 .adm .adm-oops { max-width: 52ch; padding: 8vh 0 0 }
 .adm .adm-oops h1 {

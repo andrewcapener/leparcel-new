@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useFormStatus } from 'react-dom'
 import { sendOnboardingInvites } from './actions'
 import type { Need } from '@/server/modules/email/onboarding-invite'
+import { SubmitButton } from '../Pending'
 
 export type Row = {
   bookingId: string
@@ -33,9 +34,9 @@ export type Row = {
 function SendButton({ n }: { n: number }) {
   const { pending } = useFormStatus()
   return (
-    <button className="adm-btn" type="submit" disabled={pending || n === 0}>
+    <SubmitButton className="adm-btn" disabled={pending || n === 0}>
       {pending ? 'Sending' : n === 0 ? 'Nobody ticked' : `Send to ${n}`}
-    </button>
+    </SubmitButton>
   )
 }
 

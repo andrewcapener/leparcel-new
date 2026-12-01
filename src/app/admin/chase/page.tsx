@@ -13,6 +13,7 @@ import { PageHead, Stats, Stat } from '../ui'
 import { ChaseForm, type Row } from './ChaseForm'
 import { alignDeadlines } from './actions'
 import { StopForm } from './StopForm'
+import { SubmitButton } from '../Pending'
 
 export const dynamic = 'force-dynamic'
 /* Sixty two inserts and one call to Resend. Comfortably inside a minute and
@@ -155,9 +156,9 @@ export default async function ChasePage() {
           )}
           <form action={alignDeadlines}>
             <div className="adm-acts">
-              <button className="adm-btn" type="submit">
+              <SubmitButton className="adm-btn">
                 Put all {moves.length} on {fmtDateTime(show.paymentDueAt)}
-              </button>
+              </SubmitButton>
             </div>
           </form>
         </>

@@ -16,6 +16,7 @@ import { attributionLabel } from '@/lib/attribution'
 import { REHEARSAL_TTL_MS, rehearsalConfigured, signRehearsalToken } from '@/lib/rehearsal'
 import { siteUrl } from '@/lib/site-url'
 import { Icon } from './Icon'
+import { SubmitButton } from './Pending'
 
 export const dynamic = 'force-dynamic'
 
@@ -263,9 +264,9 @@ export default async function Dashboard() {
             {fmtDateTime(show.applicationsOpenAt)}.
           </p>
           <form action={purgeRehearsals}>
-            <button className="adm-btn" type="submit">
+            <SubmitButton className="adm-btn">
               Delete {rehearsalCount} test application{rehearsalCount === 1 ? '' : 's'}
-            </button>
+            </SubmitButton>
           </form>
           <div style={{ height: 26 }} />
         </>
@@ -293,9 +294,9 @@ export default async function Dashboard() {
             </p>
           ) : null}
           <form action={syncSheetBacklog}>
-            <button className="adm-btn" type="submit">
+            <SubmitButton className="adm-btn">
               Send {behind} to the Sheet
-            </button>
+            </SubmitButton>
           </form>
           <div style={{ height: 26 }} />
         </>

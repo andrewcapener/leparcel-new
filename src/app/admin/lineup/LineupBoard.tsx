@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react'
 import { useFormStatus } from 'react-dom'
+import { SubmitButton } from '../Pending'
 
 export type BoardCard = {
   id: string
@@ -55,9 +56,9 @@ const GROUPS: Array<{ key: string; label: string }> = [
 function SaveButton({ children }: { children: React.ReactNode }) {
   const { pending } = useFormStatus()
   return (
-    <button className="adm-btn" type="submit" disabled={pending} aria-busy={pending}>
+    <SubmitButton className="adm-btn" disabled={pending} aria-busy={pending}>
       {pending ? 'Saving the lineup' : children}
-    </button>
+    </SubmitButton>
   )
 }
 

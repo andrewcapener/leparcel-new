@@ -4,6 +4,7 @@ import { useActionState } from 'react'
 import { updateShow, type FormState } from '@/app/actions'
 import type { Show } from '@/db/schema'
 import { isoToLaWall } from '@/lib/dates'
+import { SubmitButton } from '../Pending'
 
 const initial: FormState = { ok: false }
 
@@ -293,9 +294,9 @@ export function SettingsForm({ show }: { show: Show }) {
       {/* The bar rides the bottom of the window, so Save is reachable from any
           block and the result of the last save is where the eye already is. */}
       <div className="adm-save">
-        <button className="adm-btn" type="submit" disabled={pending}>
+        <SubmitButton className="adm-btn" disabled={pending}>
           {pending ? 'Saving…' : 'Save settings'}
-        </button>
+        </SubmitButton>
         <p className="msg" data-ok={state.ok ? '1' : '0'} role="status" aria-live="polite">
           {state.message
             ? (state.ok ? `${state.message} The public site updates immediately.` : state.message)

@@ -3,6 +3,7 @@
 import { useActionState, useState } from 'react'
 import { scheduleChase } from './actions'
 import { emptyChase, type ChaseState } from './state'
+import { SubmitButton } from '../Pending'
 
 export type Row = {
   bookingId: string
@@ -105,11 +106,11 @@ export function ChaseForm({ rows, defaultAt }: { rows: Row[]; defaultAt: string 
       </div>
 
       <div className="adm-acts">
-        <button className="adm-btn" type="submit" disabled={pending || chosen.length === 0}>
+        <SubmitButton className="adm-btn" disabled={pending || chosen.length === 0}>
           {pending
             ? 'Handing them to Resend'
             : `Schedule ${chosen.length} ${chosen.length === 1 ? 'email' : 'emails'}`}
-        </button>
+        </SubmitButton>
       </div>
 
       <p className="adm-note" role="status" aria-live="polite">

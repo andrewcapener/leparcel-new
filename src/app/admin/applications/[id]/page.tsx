@@ -11,6 +11,7 @@ import { usd, bpsLabel } from '@/lib/money'
 import { fmtDateTime } from '@/lib/dates'
 import { timelineFor } from '@/server/modules/history/timeline'
 import { PageHead } from '../../ui'
+import { SubmitButton } from '../../Pending'
 
 export const dynamic = 'force-dynamic'
 
@@ -388,7 +389,7 @@ export default async function ApplicationDetail({
                 style={{ minHeight: 170 }} />
               <span className="hint">Never shown to the maker.</span>
             </label>
-            <button className="adm-btn-q" type="submit">Save notes</button>
+            <SubmitButton className="adm-btn-q">Save notes</SubmitButton>
           </form>
 
           <div className="adm-sec" style={{ margin: '24px 0 0', border: 0, paddingBottom: 0 }}>
@@ -422,9 +423,9 @@ export default async function ApplicationDetail({
                   This is what they are billed. It cannot be changed after accepting.
                 </span>
               </label>
-              <button className="adm-btn-q" type="submit">
+              <SubmitButton className="adm-btn-q">
                 Accept<span className="adm-sr"> {vendor.shopName}</span>
-              </button>
+              </SubmitButton>
             </form>
           )}
 
@@ -440,10 +441,10 @@ export default async function ApplicationDetail({
                     <input type="hidden" name="reason"
                       value="Category was full this season. We take one to three makers per category." />
                   )}
-                  <button className="adm-btn-q" type="submit">
+                  <SubmitButton className="adm-btn-q">
                     {LABEL[s]}
                     <span className="adm-sr"> {vendor.shopName}</span>
-                  </button>
+                  </SubmitButton>
                 </form>
               ))}
           </div>
@@ -485,10 +486,10 @@ export default async function ApplicationDetail({
                 <input className="inp" id="delReason" name="reason" required
                   placeholder="Duplicate of MM12" autoComplete="off" />
               </label>
-              <button className="adm-btn-danger" type="submit">
+              <SubmitButton className="adm-btn-danger">
                 Delete this application
                 <span className="adm-sr"> for {vendor.shopName}</span>
-              </button>
+              </SubmitButton>
             </form>
           </details>
 

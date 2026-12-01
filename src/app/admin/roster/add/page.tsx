@@ -6,6 +6,7 @@ import { spaceTypes } from '@/db/schema'
 import { usd } from '@/lib/money'
 import { PageHead } from '../../ui'
 import { addMakerByHand } from './actions'
+import { SubmitButton } from '../../Pending'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Add a maker' }
@@ -164,7 +165,7 @@ export default async function AddMakerPage({
         </div>
 
         <p className="adm-note">
-          <button className="adm-btn" type="submit">Add them to the roster</button>
+          <SubmitButton className="adm-btn">Add them to the roster</SubmitButton>
         </p>
       </form>
 

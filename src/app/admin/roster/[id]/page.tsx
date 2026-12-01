@@ -38,6 +38,7 @@ import { boothInvoice } from '@/server/modules/payments/booth'
 import { ledgerFor, standing, standingWords } from '@/server/modules/payments/ledger'
 import { holdsSpace, isPaid } from '@/server/modules/payments/booking-status'
 import { viaLabel } from '@/server/modules/payments/paid-via'
+import { SubmitButton } from '../../Pending'
 import { permitState } from '@/server/modules/compliance/permit'
 import { thumbnailFor } from '@/server/modules/roster/thumbnail'
 import { bpsLabel, usd } from '@/lib/money'
@@ -463,7 +464,7 @@ export default async function MakerDetail({
                   defaultValue={vendor.shopName} maxLength={MAX_SHOP}
                   autoComplete="off" required />
               </label>
-              <button className="adm-btn" type="submit">Save the name</button>
+              <SubmitButton className="adm-btn">Save the name</SubmitButton>
             </form>
           </details>
 
@@ -547,7 +548,7 @@ export default async function MakerDetail({
                       </label>
                       <input className="inp" id={`va-${e.id}`} name="reason" type="text"
                         placeholder="Why (goes in the audit log)" />
-                      <button className="adm-btn-q" type="submit">Take it off</button>
+                      <SubmitButton className="adm-btn-q">Take it off</SubmitButton>
                     </form>
                   </details>
                 </Row>
@@ -572,7 +573,7 @@ export default async function MakerDetail({
                       </label>
                       <input className="inp" id={`vr-${c.id}`} name="reason" type="text"
                         placeholder="Why (goes in the audit log)" />
-                      <button className="adm-btn-q" type="submit">Take it off</button>
+                      <SubmitButton className="adm-btn-q">Take it off</SubmitButton>
                     </form>
                   </details>
                 </Row>
@@ -621,9 +622,9 @@ export default async function MakerDetail({
                       maxLength={NOTE_MAX} autoComplete="off"
                       placeholder="Fee corrected after she paid" />
                   </label>
-                  <button className="btn btn--primary" type="submit">
+                  <SubmitButton className="btn btn--primary">
                     Mark nothing more owed
-                  </button>
+                  </SubmitButton>
                 </form>
               </details>
             )}
@@ -691,10 +692,10 @@ export default async function MakerDetail({
                   placeholder="Goes in the audit log" />
               </label>
             </div>
-            <button className="adm-btn" type="submit" style={{ marginTop: 16 }}>
+            <SubmitButton className="adm-btn" style={{ marginTop: 16 }}>
               Add line
               <span className="adm-sr"> to {vendor.shopName}&rsquo;s invoice</span>
-            </button>
+            </SubmitButton>
             <p className="adm-note" style={{ marginTop: 12 }}>
               A minus sign takes money off: type -40.00 for a credit. The pay link then asks
               for the balance and never the whole fee again. Any half-finished Stripe checkout
@@ -832,7 +833,7 @@ export default async function MakerDetail({
                       still coming.
                     </span>
                   </p>
-                  <button className="adm-btn" type="submit">Add these lines</button>
+                  <SubmitButton className="adm-btn">Add these lines</SubmitButton>
                 </form>
               </details>
             </>
@@ -902,9 +903,9 @@ export default async function MakerDetail({
                     comes with it. */}
                 <form action={checkPayoutAccount}>
                   <input type="hidden" name="bookingId" value={booking.id} />
-                  <button className="btn btn--quiet" type="submit">
+                  <SubmitButton className="btn btn--quiet">
                     Check with Stripe now
-                  </button>
+                  </SubmitButton>
                 </form>
 
                 {/* One account, two booths. The statements stay separate,
@@ -933,9 +934,9 @@ export default async function MakerDetail({
                           to set one up. {payoutOwner.shopName}&rsquo;s account is
                           untouched.
                         </p>
-                        <button className="btn btn--quiet" type="submit">
+                        <SubmitButton className="btn btn--quiet">
                           Back to their own account
-                        </button>
+                        </SubmitButton>
                       </form>
                     </details>
                   </>
@@ -962,9 +963,9 @@ export default async function MakerDetail({
                         <input className="inp" name="reason" required minLength={3}
                           maxLength={200} placeholder="Why?" />
                       </label>
-                      <button className="btn btn--quiet" type="submit">
+                      <SubmitButton className="btn btn--quiet">
                         Pay through that account
-                      </button>
+                      </SubmitButton>
                     </form>
                   </details>
                 )}
@@ -997,7 +998,7 @@ export default async function MakerDetail({
                         <label className="adm-sr" htmlFor={`rs-${h.id}`}>Why it comes off</label>
                         <input className="inp" id={`rs-${h.id}`} name="reason" type="text"
                           placeholder="Why (goes in the audit log)" />
-                        <button className="adm-btn-q" type="submit">Take it off</button>
+                        <SubmitButton className="adm-btn-q">Take it off</SubmitButton>
                       </form>
                     </details>
                   </span>
@@ -1054,7 +1055,7 @@ export default async function MakerDetail({
                   <input className="inp" id="gr" name="reason" type="text" autoComplete="off"
                     placeholder="Goes in the audit log" />
                 </label>
-                <button className="adm-btn" type="submit">Add it</button>
+                <SubmitButton className="adm-btn">Add it</SubmitButton>
               </form>
               <p className="adm-note" style={{ marginTop: 10 }}>
                 Leave the price empty to give them the {space.track === 'outdoor' ? 'day' : 'space'}
@@ -1087,10 +1088,10 @@ export default async function MakerDetail({
                   <option value="zelle">Zelle</option>
                   <option value="other">Cash, check, other</option>
                 </select>
-                <button className="adm-btn-q" type="submit">
+                <SubmitButton className="adm-btn-q">
                   Mark paid
                   <span className="adm-sr"> for {vendor.shopName}</span>
-                </button>
+                </SubmitButton>
               </form>
               <p className="adm-note" style={{ marginTop: 10 }}>
                 For a Venmo, a Zelle or a check. Cards and bank transfers confirm themselves.
@@ -1112,10 +1113,10 @@ export default async function MakerDetail({
                 <input type="hidden" name="bookingId" value={booking.id} />
                 <input type="hidden" name="back" value={`/admin/roster/${booking.id}`} />
                 {booking.linkSentAt && <input type="hidden" name="undo" value="1" />}
-                <button className="adm-btn-q" type="submit">
+                <SubmitButton className="adm-btn-q">
                   {booking.linkSentAt ? 'Sent, undo' : 'Mark sent'}
                   <span className="adm-sr"> for {vendor.shopName}</span>
-                </button>
+                </SubmitButton>
               </form>
             </>
           ) : (
@@ -1146,10 +1147,10 @@ export default async function MakerDetail({
                     the invoice alone.
                   </span>
                 </label>
-                <button className="adm-btn" type="submit">
+                <SubmitButton className="adm-btn">
                   Email the invoice
                   <span className="adm-sr"> to {vendor.shopName}</span>
-                </button>
+                </SubmitButton>
               </form>
               <p className="adm-note" style={{ marginTop: 10 }}>
                 {cannotResend === 'settled'
@@ -1188,7 +1189,7 @@ export default async function MakerDetail({
                   <input className="inp" id="pr" name="reason" type="text" autoComplete="off"
                     placeholder="Goes in the audit log" />
                 </label>
-                <button className="adm-btn-q" type="submit">Save fee</button>
+                <SubmitButton className="adm-btn-q">Save fee</SubmitButton>
                 {booking.priceVersion > 1 && (
                   <span className="adm-sub2">Changed {booking.priceVersion - 1} times.</span>
                 )}
@@ -1221,7 +1222,7 @@ export default async function MakerDetail({
                       <input className="inp" id="sr" name="reason" type="text" autoComplete="off"
                         placeholder="Goes in the audit log" />
                     </label>
-                    <button className="adm-btn-q" type="submit">Save space</button>
+                    <SubmitButton className="adm-btn-q">Save space</SubmitButton>
                   </form>
                 </>
               )}
@@ -1275,7 +1276,7 @@ export default async function MakerDetail({
                   <input className="inp" id="mr" name="reason" type="text" autoComplete="off"
                     placeholder="Goes in the audit log" />
                 </label>
-                <button className="adm-btn-q" type="submit">Move them</button>
+                <SubmitButton className="adm-btn-q">Move them</SubmitButton>
               </form>
             </>
           )}
@@ -1302,7 +1303,7 @@ export default async function MakerDetail({
                     <input type="hidden" name="bookingId" value={booking.id} />
                     <input type="hidden" name="back" value={`/admin/roster/${booking.id}`} />
                     <input type="hidden" name="hide" value="0" />
-                    <button className="adm-btn-q" type="submit">Put them back on the lineup</button>
+                    <SubmitButton className="adm-btn-q">Put them back on the lineup</SubmitButton>
                   </form>
                 </>
               ) : (
@@ -1319,7 +1320,7 @@ export default async function MakerDetail({
                       keeps working, and one press puts them back.
                     </span>
                   </label>
-                  <button className="adm-btn-q" type="submit">Take them off the lineup</button>
+                  <SubmitButton className="adm-btn-q">Take them off the lineup</SubmitButton>
                 </form>
               )}
             </>
@@ -1354,10 +1355,10 @@ export default async function MakerDetail({
                     </span>
                   </label>
                 )}
-                <button className="adm-btn-danger" type="submit">
+                <SubmitButton className="adm-btn-danger">
                   {frozen ? 'Remove' : 'Release'}
                   <span className="adm-sr"> {vendor.shopName}&rsquo;s space</span>
-                </button>
+                </SubmitButton>
               </form>
             </details>
           )}

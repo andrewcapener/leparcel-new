@@ -22,6 +22,7 @@ import {
   asFee, asTrack, FEE_FILTERS, FEE_LABEL, feeBucket, filterWords, isFiltered,
   matchesFee, matchesTrack, TRACK_FILTERS, TRACK_LABEL,
 } from '@/server/modules/roster/filters'
+import { SubmitButton } from '../Pending'
 
 export const dynamic = 'force-dynamic'
 
@@ -93,10 +94,10 @@ function MarkPaid({
         <option value="zelle">Zelle</option>
         <option value="other">Cash, check, other</option>
       </select>
-      <button className="adm-btn-q" type="submit">
+      <SubmitButton className="adm-btn-q">
         Mark paid
         <span className="adm-sr"> for {shopName}</span>
-      </button>
+      </SubmitButton>
     </form>
   )
 }
@@ -380,7 +381,7 @@ export default async function Roster({
                 <label className="adm-sr" htmlFor={`sr-${booking.id}`}>Why</label>
                 <input className="inp" id={`sr-${booking.id}`} name="reason" type="text"
                   placeholder="Why (goes in the audit log)" />
-                <button className="adm-btn-q" type="submit">Save space</button>
+                <SubmitButton className="adm-btn-q">Save space</SubmitButton>
               </form>
               <span className="adm-sub2">
                 The fee stays {usd(booking.priceCents)} until you change it too.
@@ -442,7 +443,7 @@ export default async function Roster({
                 <label className="adm-sr" htmlFor={`r-${booking.id}`}>Why</label>
                 <input className="inp" id={`r-${booking.id}`} name="reason" type="text"
                   placeholder="Why (goes in the audit log)" />
-                <button className="adm-btn-q" type="submit">Save fee</button>
+                <SubmitButton className="adm-btn-q">Save fee</SubmitButton>
               </form>
               {booking.priceVersion > 1 && (
                 <span className="adm-sub2">Changed {booking.priceVersion - 1}x</span>
@@ -472,7 +473,7 @@ export default async function Roster({
                       <form action={voidBoothCharge}>
                         <input type="hidden" name="chargeId" value={c.id} />
                         <input className="inp" name="reason" type="text" placeholder="Why" />
-                        <button className="adm-btn-q" type="submit">Take off</button>
+                        <SubmitButton className="adm-btn-q">Take off</SubmitButton>
                       </form>
                     )}
                   </li>
@@ -491,7 +492,7 @@ export default async function Roster({
               <label className="adm-sr" htmlFor={`cr-${booking.id}`}>Why</label>
               <input className="inp" id={`cr-${booking.id}`} name="reason" type="text"
                 placeholder="Why (goes in the audit log)" />
-              <button className="adm-btn-q" type="submit">Add line</button>
+              <SubmitButton className="adm-btn-q">Add line</SubmitButton>
             </form>
             <span className="adm-sub2">
               A minus takes it off. Her pay link then asks for {usd(Math.max(0, ledger.balanceCents))},
@@ -602,10 +603,10 @@ export default async function Roster({
               <form action={markLinkSent} style={{ marginTop: 6 }}>
                 <input type="hidden" name="bookingId" value={booking.id} />
                 {booking.linkSentAt && <input type="hidden" name="undo" value="1" />}
-                <button className="adm-btn-q" type="submit">
+                <SubmitButton className="adm-btn-q">
                   {booking.linkSentAt ? 'Sent, undo' : 'Mark sent'}
                   <span className="adm-sr"> for {vendor.shopName}</span>
-                </button>
+                </SubmitButton>
               </form>
               <span className="adm-sub2">
                 {booking.linkSentAt
@@ -681,10 +682,10 @@ export default async function Roster({
                     </span>
                   </label>
                 )}
-                <button className="adm-btn-q" type="submit">
+                <SubmitButton className="adm-btn-q">
                   {paid || inFlight ? 'Remove' : 'Release'}
                   <span className="adm-sr"> {vendor.shopName}&rsquo;s space</span>
-                </button>
+                </SubmitButton>
               </form>
             </details>
           )}
@@ -934,9 +935,9 @@ export default async function Roster({
             </tbody>
           </table>
           <form action={forfeitOverdueBookings}>
-            <button className="adm-btn" type="submit">
+            <SubmitButton className="adm-btn">
               Release {overdue.length} space{overdue.length === 1 ? '' : 's'}
-            </button>
+            </SubmitButton>
           </form>
           <div style={{ height: 26 }} />
         </>

@@ -4,6 +4,7 @@ import { PageHead } from '../ui'
 import { ShowScope } from '../ShowScope'
 import { payoutBoard } from './read'
 import { draftAll, sendOne, voidOne, recordManual } from './actions'
+import { SubmitButton } from '../Pending'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 120
@@ -137,9 +138,9 @@ export default async function PayoutsPage(
           )}
 
           <form action={draftAll}>
-            <button className="adm-btn" type="submit">
+            <SubmitButton className="adm-btn">
               Freeze {board.totals.payableCount} statements into drafts
-            </button>
+            </SubmitButton>
             <span className="mini">
               Copies today&apos;s figures onto a payout record each. Sends nothing. Do this
               first: a draft is what makes a send repeatable without paying twice.
@@ -181,16 +182,16 @@ export default async function PayoutsPage(
                       {row && c.disposition === 'payable' && (
                         <form className="inline" action={sendOne}>
                           <input type="hidden" name="payoutId" value={row.id} />
-                          <button className="adm-btn-q" type="submit">
+                          <SubmitButton className="adm-btn-q">
                             Send {usd(row.payoutCents)}
-                          </button>
+                          </SubmitButton>
                         </form>
                       )}
                       {row && row.status !== 'paid' && row.status !== 'sending' && (
                         <form className="inline" action={voidOne}>
                           <input type="hidden" name="payoutId" value={row.id} />
                           <input type="hidden" name="reason" value="voided from the payouts screen" />
-                          <button className="adm-btn-q" type="submit">Void</button>
+                          <SubmitButton className="adm-btn-q">Void</SubmitButton>
                         </form>
                       )}
                       {row?.stripeTransferId && <span className="soft code">{row.stripeTransferId}</span>}
@@ -230,7 +231,7 @@ export default async function PayoutsPage(
                 <span className="soft">Reference</span>
                 <input className="inp" name="reference" placeholder="Venmo note, cheque number" />
               </label>
-              <button className="adm-btn" type="submit">Record it</button>
+              <SubmitButton className="adm-btn">Record it</SubmitButton>
             </form>
           </div>
 

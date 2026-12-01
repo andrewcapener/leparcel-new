@@ -9,6 +9,7 @@ import { thumbnailFor, parsePhotos } from '@/server/modules/roster/thumbnail'
 import { photoUploadsEnabled } from '@/server/modules/uploads/config'
 import { setThumbnail, clearThumbnail } from './actions'
 import { ThumbUpload } from './ThumbUpload'
+import { SubmitButton } from '../Pending'
 
 /**
  * Every maker's square, on one screen.
@@ -205,10 +206,10 @@ export default async function Thumbnails({
                     <form action={clearThumbnail}>
                       <input type="hidden" name="applicationId" value={r.applicationId} />
                       <input type="hidden" name="back" value={`/admin/thumbnails?show=${filter}`} />
-                      <button className="adm-btn-q" type="submit">
+                      <SubmitButton className="adm-btn-q">
                         {theirs.length > 0 ? 'Use theirs' : 'Remove'}
                         <span className="adm-sr"> for {r.shopName}</span>
-                      </button>
+                      </SubmitButton>
                     </form>
                   )}
                 </div>
@@ -223,8 +224,7 @@ export default async function Thumbnails({
                         <input type="hidden" name="applicationId" value={r.applicationId} />
                         <input type="hidden" name="url" value={url} />
                         <input type="hidden" name="back" value={`/admin/thumbnails?show=${filter}`} />
-                        <button
-                          type="submit"
+                        <SubmitButton
                           className="thumb-pick"
                           aria-current={url === r.thumb.url ? 'true' : undefined}
                         >
@@ -242,7 +242,7 @@ export default async function Thumbnails({
                             loading="lazy"
                           />
                           <span className="adm-sr">Use this one</span>
-                        </button>
+                        </SubmitButton>
                       </form>
                     ))}
                   </div>

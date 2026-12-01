@@ -10,6 +10,7 @@ import { NextShowForm } from './NextShowForm'
 import { ShowScope } from '../ShowScope'
 import { bpsLabel, usd } from '@/lib/money'
 import { PageHead, Stats, Stat } from '../ui'
+import { SubmitButton } from '../Pending'
 
 export const dynamic = 'force-dynamic'
 
@@ -185,9 +186,9 @@ export default async function ShowSettings({
             </div>
             <input className="inp num" name="capacity" type="number" min={0}
               defaultValue={s.capacity} aria-label={`Capacity of ${s.code}`} />
-            <button className="adm-btn-q" type="submit">
+            <SubmitButton className="adm-btn-q">
               Save<span className="adm-sr"> {s.code}</span>
-            </button>
+            </SubmitButton>
           </form>
         ))}
       </div>
@@ -233,9 +234,9 @@ export default async function ShowSettings({
                 <input type="checkbox" name="isLimited" defaultChecked={a.isLimited} />
                 Limited
               </label>
-              <button className="adm-btn-q" type="submit">
+              <SubmitButton className="adm-btn-q">
                 Save<span className="adm-sr"> {a.code}</span>
-              </button>
+              </SubmitButton>
             </form>
           ))}
         </div>

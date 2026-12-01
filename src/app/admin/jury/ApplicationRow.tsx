@@ -5,6 +5,7 @@ import { attributionLabel } from '@/lib/attribution'
 import { fmtDateTime } from '@/lib/dates'
 import { Icon } from '../Icon'
 import type { Application, ApplicationStatus, Vendor } from '@/db/schema'
+import { SubmitButton } from '../Pending'
 
 /** The JSON columns hold arrays of strings. A row written by hand, or by a
  *  deploy that is one migration ahead, must never take the queue down. */
@@ -138,12 +139,12 @@ export function ApplicationRow({
             <form action={decide}>
               <input type="hidden" name="applicationId" value={app.id} />
               <input type="hidden" name="status" value={shortlisted ? 'under_review' : 'shortlist'} />
-              <button className="adm-btn-q" type="submit" data-on={shortlisted ? '1' : undefined}>
+              <SubmitButton className="adm-btn-q" data-on={shortlisted ? '1' : undefined}>
                 {shortlisted ? 'Shortlisted' : 'Shortlist'}
                 <span className="adm-sr">
                   {shortlisted ? `, take ${vendor.shopName} off the shortlist` : ` ${vendor.shopName}`}
                 </span>
-              </button>
+              </SubmitButton>
             </form>
           )}
         </td>

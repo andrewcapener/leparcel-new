@@ -3,6 +3,7 @@
 import { useActionState } from 'react'
 import { archiveOld, pushCollections, pushProducts } from './actions'
 import { empty, type PushState } from './state'
+import { SubmitButton } from '../Pending'
 
 /**
  * Three presses, each with a plan before it.
@@ -30,12 +31,12 @@ function Result({ state }: { state: PushState }) {
 function Pair({ busy, noun }: { busy: boolean; noun: string }) {
   return (
     <div className="adm-acts">
-      <button className="btn btn--primary" type="submit" name="intent" value="check" disabled={busy}>
+      <SubmitButton className="btn btn--primary" name="intent" value="check" disabled={busy}>
         {busy ? 'Working' : 'Check it'}
-      </button>
-      <button className="btn" type="submit" name="intent" value="apply" disabled={busy}>
+      </SubmitButton>
+      <SubmitButton className="btn" name="intent" value="apply" disabled={busy}>
         {busy ? 'Working' : `Send the ${noun}`}
-      </button>
+      </SubmitButton>
     </div>
   )
 }
