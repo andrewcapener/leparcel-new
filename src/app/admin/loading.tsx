@@ -1,3 +1,5 @@
+import { MLoader } from './MLoader'
+
 /**
  * What the admin shows while a screen is being built.
  *
@@ -7,15 +9,16 @@
  * previous page for those seconds with nothing to say, which is the thing
  * Drew described: you click, and nothing happens.
  *
- * Bars in roughly the shape of what is coming rather than a spinner, so the
- * page appears to be assembling instead of stalling. It costs one render and
- * no data.
+ * The mark sits where the page heading will be, and the bars stand in for
+ * the table under it, so the screen looks like it is assembling rather than
+ * stalling. One render, no data, no layout shift when the real page lands.
  */
 export default function Loading() {
   return (
-    <div className="skel" aria-busy="true" aria-live="polite">
-      <span className="sr-only">Loading</span>
-      <div className="skel-bar" style={{ width: '22%', height: 26 }} />
+    <div className="skel" aria-busy="true">
+      <div className="skel-head">
+        <MLoader size={38} label="Loading this screen" />
+      </div>
       <div className="skel-bar" style={{ width: '38%', height: 10 }} />
       <div className="skel-bar" style={{ width: '100%', height: 54, marginTop: 26 }} />
       {[92, 86, 94, 80, 88, 74, 90, 83].map((w, i) => (
