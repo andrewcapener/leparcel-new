@@ -184,7 +184,7 @@ export async function sendPayout(
  * one maker at a time.
  */
 export async function stripeBalanceCents(): Promise<
-  { ok: true; availableCents: number; pendingCents: number; businessCents: number | null }
+  { ok: true; availableCents: number; pendingCents: number; businessCents: number | null; businessDetail: string | null }
   | { ok: false; detail: string }
 > {
   const s = stripe()
@@ -209,14 +209,23 @@ export async function stripeBalanceCents(): Promise<
      * where it is not, so this is best-effort and reports null rather than
      * failing the whole balance read. */
     let businessCents: number | null = null
+    let businessDetail: string | null = null
     try {
       const fas = await s.treasury.financialAccounts.list({ limit: 10 })
       businessCents = fas.data.reduce((n, fa) => {
         const cash = fa.balance?.cash as Record<string, number> | undefined
         return n + (cash?.usd ?? 0)
       }, 0)
-    } catch {
-      /* No Treasury on this account, or no permission. Not an error here. */
+      businessDetail = `${fas.data.length} financial account(s)`
+    } catch (err: unknown) {
+      /* Say WHY rather than swallowing it. "Not readable" is three very
+         different problems: Treasury is not on this account, the key lacks
+         the permission, or the Business account is a different product
+         altogether. Only the first is unfixable, and on payout morning the
+         difference decides whether somebody can see their own money. */
+      const e = err as { code?: string; type?: string; message?: string }
+      businessDetail = [e.type, e.code, e.message?.slice(0, 180)]
+        .filter(Boolean).join(' · ') || 'unknown error'
     }
 
     return {
@@ -224,6 +233,7 @@ export async function stripeBalanceCents(): Promise<
       availableCents: usdOnly(b.available),
       pendingCents: usdOnly(b.pending),
       businessCents,
+      businessDetail,
     }
   } catch (err: unknown) {
     return { ok: false, detail: (err as Error).message.slice(0, 200) }
