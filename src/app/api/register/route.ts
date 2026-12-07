@@ -16,6 +16,7 @@ import {
   bestSeller, lineLabel, showStatements,
 } from '@/server/modules/statements/show-statements'
 import { tracePayout } from '@/server/modules/payouts/trace'
+import { stripeBalanceCents } from '@/server/modules/payouts/send'
 import { multiBuyWords } from '@/server/modules/roster/inventory-export'
 import {
   archiveSku, dedupeMaker, pushAllPrices, pushCollections, pushHouseGoods,
@@ -260,6 +261,23 @@ export async function POST(req: NextRequest) {
    * the payouts screen cannot answer it: the screen knows what we did, and
    * she is asking about her bank. This asks Stripe. See trace.ts for why the
    * two are days apart. */
+  /* What is actually in the Stripe balance, and what it covers.
+   *
+   * The one number that decides whether a payout run can happen at all, and
+   * until now it was readable only from /admin/payouts, behind a password.
+   * Read-only, and it reports no maker and no personal detail: a total, and
+   * how far that total goes. */
+  if (act === 'balance') {
+    const bal = await stripeBalanceCents()
+    if (!bal.ok) return json({ error: bal.detail }, 502)
+    return json({
+      show: show.name,
+      availableCents: bal.availableCents,
+      pendingCents: bal.pendingCents,
+      at: new Date().toISOString(),
+    })
+  }
+
   if (act === 'trace') {
     const want = String(body.code ?? '').trim().toUpperCase()
     if (!want) return json({ error: 'code required, e.g. "MM13"' }, 400)
