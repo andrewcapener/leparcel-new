@@ -15,10 +15,12 @@ import { usd } from '@/lib/money'
  * exists, it is hers, it is at Stripe, and here is when it reaches her bank.
  * The waiting is not the problem. Waiting with no information is.
  *
- * The two-hop timing is stated plainly rather than softened. A maker told
+ * The two-hop timing is stated, but gently and last. A maker told only
  * "payment sent" who then waits nine days writes in on day three feeling
- * misled; one told "first payments take 7 to 14 days" waits. Stripe will not
- * waive that hold, so promising faster would only move the complaint.
+ * misled, so the wait has to appear somewhere; a maker who has already
+ * waited three weeks should not open the email to a hard number about
+ * waiting longer. Hence a soft range at the end. Stripe will not waive that
+ * hold, so promising faster would only move the complaint.
  *
  * Never a bank account number, never a Stripe account id, never a transfer
  * id (rule 9). She does not need them and an inbox is not where they belong.
@@ -53,15 +55,29 @@ export type PayoutSent = {
  */
 export function piecesLine(itemsSold: number): string {
   if (itemsSold <= 0) return ''
-  if (itemsSold === 1) return 'One of your pieces went home with someone this weekend.'
-  return `${itemsSold} of your pieces went home with someone this weekend.`
+  /* No "this weekend". The show was 13 to 15 November and these go out in
+     December, so the one sentence meant to feel personal was the sentence
+     that proved nobody had reread it. */
+  if (itemsSold === 1) return 'One of your pieces went home with someone.'
+  return `${itemsSold} of your pieces went home with someone.`
 }
 
 /** The timing sentence, which is the whole reason for the email. */
 export function arrivalWords(firstPayout: boolean): string {
+  /* Led by the half that reassures, not the half that makes her wait.
+   *
+   * This used to open with "Stripe holds the first payment for 7 to 14 days",
+   * which is accurate and, to a maker who has already waited three weeks,
+   * reads as another fortnight of bad news in bold. Drew: "downplay the 7-14
+   * day thing, it feels shitty knowing they've waited that long."
+   *
+   * So the money being hers and already moving comes first, and the wait is
+   * a soft range at the end rather than a hard number at the front. Still
+   * honest: promising two days and taking twelve is what produces the email
+   * this one exists to prevent. */
   return firstPayout
-    ? 'The money is in your Stripe account now. Stripe holds the first payment to a new account for 7 to 14 days while it verifies you, then moves it to your bank automatically. You do not need to do anything.'
-    : 'The money is in your Stripe account now. Stripe moves it to your bank automatically, usually within two business days.'
+    ? 'The money is in your Stripe account now and moves to your bank on its own. First payments take a little longer while Stripe verifies your account, usually a week or two. Nothing for you to do.'
+    : 'The money is in your Stripe account now and moves to your bank on its own, usually within two business days. Nothing for you to do.'
 }
 
 export function payoutSentText(p: PayoutSent): string {
@@ -76,7 +92,7 @@ export function payoutSentText(p: PayoutSent): string {
     '',
     `You can see it, and check where your bank details are pointed, at ${EXPRESS_LOGIN}.`,
     '',
-    'Thank you for your patience while we worked through every statement. Any questions, just reply to this.',
+    'Thanks for being patient with us. Any questions, just reply to this.',
     '',
     'Elise + Team @ Mermade Market',
   ].join('\n')
@@ -109,7 +125,10 @@ export function payoutSentHtml(p: PayoutSent): string {
       ]) +
       button({ href: EXPRESS_LOGIN, label: 'SEE IT AT STRIPE' }) +
       paragraphs([
-        'Thank you for your patience while we worked through every statement. Any questions, just reply to this.',
+        /* "while we worked through every statement" was a machine's cadence:
+           a clause nobody says out loud, doing the job of an apology without
+           the honesty of one. */
+        'Thanks for being patient with us. Any questions, just reply to this.',
       ]) +
       fieldRows([{ label: 'Your Mermade ID', value: p.vendorCode }]),
     footer: 'Elise + Team @ Mermade Market',
