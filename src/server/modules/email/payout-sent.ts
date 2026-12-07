@@ -53,13 +53,34 @@ export type PayoutSent = {
  * Empty at zero, which should never reach an email but would read as a
  * taunt if it did.
  */
-export function piecesLine(itemsSold: number): string {
+export function piecesLine(itemsSold: number, now: Date = new Date()): string {
   if (itemsSold <= 0) return ''
-  /* No "this weekend". The show was 13 to 15 November and these go out in
-     December, so the one sentence meant to feel personal was the sentence
-     that proved nobody had reread it. */
-  if (itemsSold === 1) return 'One of your pieces went home with someone.'
-  return `${itemsSold} of your pieces went home with someone.`
+
+  /* Dated on purpose, and only as far as the date actually holds.
+   *
+   * The first version said "this weekend", three weeks after the show, which
+   * is how the one sentence written to feel personal became the sentence
+   * that proved nobody had reread it. "Home for the holidays" is Drew's and
+   * it is better, because a maker's November pieces really were bought as
+   * presents. It is also wrong by the first week of January and absurd after
+   * the April show, so it is tied to the months it is true in rather than
+   * typed into the template and forgotten.
+   *
+   * Pacific, because the show and everyone in this sentence are (rule 8). */
+  const month = Number(
+    new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', month: 'numeric' })
+      .format(now),
+  )
+  const giftingSeason = month === 11 || month === 12
+
+  if (giftingSeason) {
+    return itemsSold === 1
+      ? 'One of your pieces is home for the holidays.'
+      : `${itemsSold} of your pieces are home for the holidays.`
+  }
+  return itemsSold === 1
+    ? 'One of your pieces went home with someone.'
+    : `${itemsSold} of your pieces went home with someone.`
 }
 
 /** The timing sentence, which is the whole reason for the email. */
