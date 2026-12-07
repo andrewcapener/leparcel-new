@@ -85,19 +85,30 @@ export function piecesLine(itemsSold: number, now: Date = new Date()): string {
 
 /** The timing sentence, which is the whole reason for the email. */
 export function arrivalWords(firstPayout: boolean): string {
-  /* Led by the half that reassures, not the half that makes her wait.
+  /* A first payout names no wait at all. A repeat one does.
    *
-   * This used to open with "Stripe holds the first payment for 7 to 14 days",
-   * which is accurate and, to a maker who has already waited three weeks,
-   * reads as another fortnight of bad news in bold. Drew: "downplay the 7-14
-   * day thing, it feels shitty knowing they've waited that long."
+   * This went through three versions and the last one is Elise's. It opened
+   * with "Stripe holds the first payment for 7 to 14 days", softened to
+   * "usually a week or two", and she did the arithmetic nobody else had:
+   * "that's not great babe, that's over 6 weeks". The show was 13 to 15
+   * November. Any forward-looking number added to that reads as six weeks
+   * from the show, whatever it says.
    *
-   * So the money being hers and already moving comes first, and the wait is
-   * a soft range at the end rather than a hard number at the front. Still
-   * honest: promising two days and taking twelve is what produces the email
-   * this one exists to prevent. */
+   * So the first-payout line states what is certain and good (the money is
+   * hers, it is already at Stripe, it moves on its own, she need do nothing)
+   * and commits to no date. The button goes straight to her own Stripe
+   * dashboard, which shows her arrival date once Stripe schedules it, and is
+   * a better source for it than we are: we are guessing at a hold whose
+   * clock we cannot see.
+   *
+   * A repeat payout keeps "usually within two business days", because there
+   * the number is the good news and leaving it out would invent a worry.
+   *
+   * The cost is real and worth naming: some makers will write in asking
+   * where it is. That is a smaller problem than telling forty people to wait
+   * another fortnight six weeks after their show. */
   return firstPayout
-    ? 'The money is in your Stripe account now and moves to your bank on its own. First payments take a little longer while Stripe verifies your account, usually a week or two. Nothing for you to do.'
+    ? 'The money is in your Stripe account now and moves to your bank on its own. Nothing for you to do.'
     : 'The money is in your Stripe account now and moves to your bank on its own, usually within two business days. Nothing for you to do.'
 }
 

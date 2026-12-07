@@ -40,10 +40,15 @@ check('the first minute of January, Pacific, is not',
   piecesLine(5, at('2027-01-01T00:01:00-08:00')).includes('holidays') === false)
 
 /* ── the wait, stated but not shouted ──────────────────────────────────── */
-check('a first payout still says how long it takes',
-  arrivalWords(true).includes('week or two'))
+/* Elise, doing the arithmetic nobody else had: the show was 13 to 15
+   November, so any forward-looking number reads as six weeks from the show.
+   A first payout therefore promises no date at all. */
+check('a first payout names no number of days',
+  !/day|week|month/i.test(arrivalWords(true)), arrivalWords(true))
 check('a first payout leads with the money, not the wait',
   arrivalWords(true).startsWith('The money is in your Stripe account now'))
+check('a first payout still says she need do nothing',
+  arrivalWords(true).includes('Nothing for you to do'))
 check('a later payout says two business days',
   arrivalWords(false).includes('two business days'))
 check('neither tells her to do anything',
