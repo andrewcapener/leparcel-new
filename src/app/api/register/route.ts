@@ -274,6 +274,7 @@ export async function POST(req: NextRequest) {
       show: show.name,
       availableCents: bal.availableCents,
       pendingCents: bal.pendingCents,
+      businessCents: bal.businessCents,
       at: new Date().toISOString(),
     })
   }

@@ -184,7 +184,8 @@ export async function sendPayout(
  * one maker at a time.
  */
 export async function stripeBalanceCents(): Promise<
-  { ok: true; availableCents: number; pendingCents: number } | { ok: false; detail: string }
+  { ok: true; availableCents: number; pendingCents: number; businessCents: number | null }
+  | { ok: false; detail: string }
 > {
   const s = stripe()
   if (!s) return { ok: false, detail: 'Stripe is not configured on this deployment.' }
@@ -192,7 +193,38 @@ export async function stripeBalanceCents(): Promise<
     const b = await s.balance.retrieve()
     const usdOnly = (xs: { amount: number; currency: string }[]) =>
       xs.filter((x) => x.currency === 'usd').reduce((n, x) => n + x.amount, 0)
-    return { ok: true, availableCents: usdOnly(b.available), pendingCents: usdOnly(b.pending) }
+
+    /* The Business account, which is a different pot and a different API.
+     *
+     * balance.retrieve reads the PAYMENTS balance, the one transfers.create
+     * spends from. Mermade's automatic sweep empties that into the Business
+     * account within the day, and a top-up from the bank can be pointed at
+     * either, so a payments balance of zero says almost nothing on its own:
+     * it is equally what you see with no money at all and with thirty
+     * thousand sitting one hop away. Reading only that number on payout
+     * morning is how somebody concludes the transfer failed when it landed
+     * perfectly well.
+     *
+     * Treasury is not enabled on every account and the call simply fails
+     * where it is not, so this is best-effort and reports null rather than
+     * failing the whole balance read. */
+    let businessCents: number | null = null
+    try {
+      const fas = await s.treasury.financialAccounts.list({ limit: 10 })
+      businessCents = fas.data.reduce((n, fa) => {
+        const cash = fa.balance?.cash as Record<string, number> | undefined
+        return n + (cash?.usd ?? 0)
+      }, 0)
+    } catch {
+      /* No Treasury on this account, or no permission. Not an error here. */
+    }
+
+    return {
+      ok: true,
+      availableCents: usdOnly(b.available),
+      pendingCents: usdOnly(b.pending),
+      businessCents,
+    }
   } catch (err: unknown) {
     return { ok: false, detail: (err as Error).message.slice(0, 200) }
   }
