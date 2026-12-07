@@ -60,6 +60,7 @@ export async function notifyPayoutSent(db: DbHandle, payoutId: string): Promise<
       showName: show?.name ?? 'the show',
       amountCents: row.payoutCents,
       vendorCode: row.vendorCode,
+      itemsSold: row.itemsSold,
       firstPayout,
     }
 

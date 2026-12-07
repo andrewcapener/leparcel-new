@@ -125,6 +125,7 @@ export function previews(show: Show, siteUrl: string): Preview[] {
     showName: show.name,
     amountCents: 44699,
     vendorCode: 'MM13',
+    itemsSold: 11,
     firstPayout: true,
   }
 

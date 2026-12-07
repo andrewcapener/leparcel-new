@@ -32,8 +32,29 @@ export type PayoutSent = {
   showName: string
   amountCents: number
   vendorCode: string
+  /** How many of her pieces sold. Warmth that is true, rather than filler. */
+  itemsSold: number
   /** True while Stripe is still holding this account's first bank payout. */
   firstPayout: boolean
+}
+
+/**
+ * The one line that is about HER weekend rather than about our process.
+ *
+ * Elise wanted the email warmer, and the temptation with a warmer email is
+ * to reach for an adjective. docs/12-VOICE is explicit that warmth comes
+ * through specifics, so this says the one specific thing we actually know
+ * and she would like to hear: how many of her pieces somebody carried out
+ * of the building. It is on the payout record already, frozen with the
+ * money, so it is true for this show forever.
+ *
+ * Empty at zero, which should never reach an email but would read as a
+ * taunt if it did.
+ */
+export function piecesLine(itemsSold: number): string {
+  if (itemsSold <= 0) return ''
+  if (itemsSold === 1) return 'One of your pieces went home with someone this weekend.'
+  return `${itemsSold} of your pieces went home with someone this weekend.`
 }
 
 /** The timing sentence, which is the whole reason for the email. */
@@ -47,15 +68,15 @@ export function payoutSentText(p: PayoutSent): string {
   return [
     `Hi ${p.contact || 'there'},`,
     '',
-    `Your ${p.showName} payment is on its way.`,
+    `Thank you for being part of ${p.showName}. ${piecesLine(p.itemsSold)}`.trim(),
     '',
-    `${usd(p.amountCents)} sent to ${p.shopName}.`,
+    `${usd(p.amountCents)} is on its way to you.`,
     '',
     arrivalWords(p.firstPayout),
     '',
     `You can see it, and check where your bank details are pointed, at ${EXPRESS_LOGIN}.`,
     '',
-    'Any questions, just reply to this.',
+    'Thank you for your patience while we worked through every statement. Any questions, just reply to this.',
     '',
     'Elise + Team @ Mermade Market',
   ].join('\n')
@@ -74,12 +95,22 @@ export function payoutSentHtml(p: PayoutSent): string {
     webFonts: true,
     eyebrow: `${p.showName} · ${p.shopName}`,
     heading: 'Your payment is on its way',
-    sub: name ? `Thanks for a great weekend, ${esc(name)}.` : 'Thanks for a great weekend.',
+    sub: name
+      ? `Thank you for being part of ${esc(p.showName)}, ${esc(name)}.`
+      : `Thank you for being part of ${esc(p.showName)}.`,
     inner:
       fieldRows(rows) +
-      paragraphs([arrivalWords(p.firstPayout)]) +
+      paragraphs([
+        /* Her weekend first, our process second. A maker who has been
+           waiting opens this wanting to feel the show was worth doing, not
+           to be walked through Stripe's settlement schedule. */
+        ...(p.itemsSold > 0 ? [piecesLine(p.itemsSold)] : []),
+        arrivalWords(p.firstPayout),
+      ]) +
       button({ href: EXPRESS_LOGIN, label: 'SEE IT AT STRIPE' }) +
-      paragraphs(['Any questions, just reply to this.']) +
+      paragraphs([
+        'Thank you for your patience while we worked through every statement. Any questions, just reply to this.',
+      ]) +
       fieldRows([{ label: 'Your Mermade ID', value: p.vendorCode }]),
     footer: 'Elise + Team @ Mermade Market',
   })
